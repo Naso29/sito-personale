@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Sito in preparazione</title>
+<script>if(location.protocol=="http:"&&location.hostname!="localhost")location.protocol="https:"</script>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#00874c;color:#111;font:18px/1.4 system-ui,sans-serif}
+form{background:#fff;border:2px solid #111;padding:24px;margin:16px;width:100%;max-width:340px;box-sizing:border-box}
+h1{font-size:24px;line-height:1.15;margin:0 0 16px}label{display:block}
+#p{font:inherit;width:100%;box-sizing:border-box;padding:10px;border:2px solid #111;border-radius:0;margin:4px 0 12px}
+.r{display:flex;gap:8px;align-items:center;margin-bottom:16px;font-size:16px}.r input{width:20px;height:20px;margin:0}
+button{font:inherit;font-weight:700;width:100%;padding:12px;background:#8a1538;color:#fff;border:0}
+button:disabled{opacity:.6}#e{margin:12px 0 0;color:#8a1538;font-weight:700}#e:empty{display:none}
+</style></head><body>
+<form id="f" hidden><h1>Questo sito è in preparazione</h1>
+<label for="p">Password</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+<label class="r"><input id="m" type="checkbox" checked>Ricordala su questo dispositivo</label>
+<button id="b">Entra</button><p id="e" role="alert"></p></form>
+<noscript>Per aprire il sito serve JavaScript.</noscript>
+<script>
+(async()=>{
+const SALE="RbrIarkMmKZZBnaBSLGeog==",GIRI=600000,FILE="instagram.bin",K="chiave-sito",$=i=>document.getElementById(i);
+const da=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),a=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+let dati;
+async function apri(raw){
+  if(!dati){const r=await fetch(FILE,{cache:"no-cache"});if(!r.ok)throw Error("rete");dati=new Uint8Array(await r.arrayBuffer())}
+  const k=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+  let z;try{z=await crypto.subtle.decrypt({name:"AES-GCM",iv:dati.slice(0,12)},k,dati.slice(12))}catch(e){return false}
+  const t=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  document.open();document.write(t);document.close();return true;
+}
+let s=null;try{s=localStorage.getItem(K)||sessionStorage.getItem(K)}catch(e){}
+if(s){try{if(await apri(da(s)))return;localStorage.removeItem(K);sessionStorage.removeItem(K)}catch(e){$("e").textContent="Il sito non si carica. Controlla la connessione e riprova."}}
+$("f").hidden=false;$("p").focus();
+$("f").addEventListener("submit",async ev=>{ev.preventDefault();$("e").textContent="";$("b").disabled=true;$("b").textContent="Un momento…";
+  try{
+    const p=$("p").value.trim().toLowerCase().replace(/[\s-]+/g,"-").normalize("NFC"),m=$("m").checked;
+    const b=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);
+    const raw=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:da(SALE),iterations:GIRI},b,256);
+    const c=a(raw);if(await apri(raw)){try{(m?localStorage:sessionStorage).setItem(K,c)}catch(e){}return}
+    $("e").textContent="La password non è giusta. Riprova.";
+  }catch(e){$("e").textContent="Il sito non si carica. Controlla la connessione e riprova."}
+  $("b").disabled=false;$("b").textContent="Entra";
+});
+})();
+</script></body></html>
